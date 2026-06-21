@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhishGuard — Email Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="nav-slot"></div>
+
+  <main class="wrap">
+    <section class="hero section">
+      <div class="grid grid-2">
+        <div>
+          <div class="eyebrow yellow"><span>✉</span> Email Scanner</div>
+          <h1>EMAIL<br /><span class="accent" style="color: var(--yellow)">FORENSICS.</span></h1>
+          <p>Paste raw email content (headers + body) to detect display-name spoofing, urgency manipulation, credential-harvesting requests, and embedded phishing links.</p>
+          <button type="button" class="btn btn-ghost" id="load-sample" style="max-width: 320px">📄 Load sample phishing email</button>
+        </div>
+
+        <div>
+          <form id="form-email" class="card">
+            <div class="flex between center mb-16">
+              <span class="card-title" style="color: var(--yellow); margin: 0">✉ Paste Email Source</span>
+              <label class="toggle"><input type="checkbox" id="use-ai" checked /> ✦ AI Analysis</label>
+            </div>
+            <div class="form-row">
+              <textarea id="email-input" class="textarea" placeholder="From: ...&#10;Subject: ...&#10;&#10;(body of the email)"></textarea>
+            </div>
+            <button type="submit" class="btn btn-yellow">▶ Analyse Email</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="section"></section>
+  </main>
+
+  <footer class="footer">PhishGuard · Email Forensics · Claude Sonnet 4.5</footer>
+
+  <script src="phishguard.js"></script>
+  <script>
+    PhishGuard.mountNav("email");
+
+    var SAMPLE = "From: PayPal Security <security-alert@paypa1-notify.click>\n" +
+      "Reply-To: support@random-mail.tk\n" +
+      "Subject: URGENT: Your account has been suspended\n\n" +
+      "Dear Customer,\n\n" +
+      "We noticed unusual activity on your PayPal account. To restore access, please verify your identity immediately by clicking the link below:\n\n" +
+      "https://paypa1-verify-account.click/login?session=8392\n\n" +
+      "Failure to confirm within 24 hours will result in permanent account suspension. Please also reply with your password and credit card details to expedite verification.\n\n" +
+      "Sincerely,\nPayPal Security Team";
+
+    document.getElementById("load-sample").addEventListener("click", function () {
+      document.getElementById("email-input").value = SAMPLE;
+    });
+
+    var form = document.getElementById("form-email");
+    var resultEl = document.getElementById("result");
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var content = document.getElementById("email-input").value.trim();
+      if (!content) { PhishGuard.renderError(resultEl, "Paste email content first."); return; }
+      var useAi = document.getElementById("use-ai").checked;
+      PhishGuard.setBusy(form, true);
+      resultEl.innerHTML = "";
+      try {
+        var data = await PhishGuard.call("/api/scan/email", { content: content, use_ai: useAi }, "POST");
+        resultEl.innerHTML = PhishGuard.renderResult(data);
+        resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        PhishGuard.renderError(resultEl, "Scan failed: " + err.message);
+      } finally {
+        PhishGuard.setBusy(form, false);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhishGuard — Standalone Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#050505; --card:#0a0a0a; --line:rgba(255,255,255,0.1);
+    --cyan:#00E5FF; --yellow:#FFD600; --green:#00FF66; --red:#FF2A2A;
+  }
+  html,body{background:var(--bg);color:#fff;font-family:"DM Sans",system-ui,sans-serif;min-height:100vh}
+  body{
+    background-image:linear-gradient(rgba(0,229,255,0.07) 1px, transparent 1px),linear-gradient(90deg, rgba(0,229,255,0.07) 1px, transparent 1px);
+    background-size:48px 48px;
+  }
+  ::selection{background:var(--cyan);color:#000}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:36px;height:36px;background:var(--cyan);color:#000;display:grid;place-items:center;font-weight:900;font-size:18px;font-family:"Chivo",sans-serif}
+  .brand-name{font-family:"Chivo",sans-serif;font-weight:900;font-size:20px;letter-spacing:-0.02em}
+  .brand-name span{color:var(--cyan)}
+  .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:#666;margin-top:2px}
+
+  h1{font-family:"Chivo",sans-serif;font-weight:900;font-size:clamp(40px,7vw,72px);line-height:.9;letter-spacing:-0.03em;margin-bottom:14px}
+  h1 .accent{color:var(--cyan)}
+  .subtitle{color:#a1a1aa;font-size:15px;max-width:560px;line-height:1.55;margin-bottom:28px}
+
+  .tabs{display:flex;gap:4px;margin-bottom:20px}
+  .tab{background:transparent;border:1px solid var(--line);color:#a1a1aa;padding:10px 18px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+  .tab:hover{color:#fff;border-color:rgba(255,255,255,0.25)}
+  .tab.active{background:rgba(0,229,255,0.08);border-color:var(--cyan);color:var(--cyan)}
+
+  .card{background:rgba(10,10,10,0.85);backdrop-filter:blur(8px);border:1px solid var(--line);padding:24px}
+  .card.scanning{border-color:var(--cyan);position:relative;overflow:hidden}
+  .card.scanning::before{content:"";position:absolute;left:0;right:0;height:60px;background:linear-gradient(180deg,transparent,rgba(0,229,255,0.6),transparent);filter:blur(8px);animation:beam 2.4s ease-in-out infinite;pointer-events:none}
+  @keyframes beam{0%{transform:translateY(-100%)}100%{transform:translateY(110%)}}
+
+  .row{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  label.hint{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:#666}
+  input[type="text"],input[type="url"],textarea{
+    width:100%;background:#0a0a0a;border:1px solid var(--line);color:#fff;
+    padding:14px;font-family:"JetBrains Mono",monospace;font-size:14px;outline:none;transition:border-color .15s
+  }
+  input:focus,textarea:focus{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+  textarea{resize:vertical;min-height:200px;line-height:1.5}
+  .ai-toggle{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#a1a1aa;cursor:pointer}
+  .ai-toggle input{accent-color:var(--cyan)}
+
+  .samples{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .sample{background:transparent;border:1px solid var(--line);color:#a1a1aa;padding:5px 10px;font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.12em;cursor:pointer}
+  .sample:hover{color:var(--cyan);border-color:var(--cyan)}
+
+  .btn{width:100%;background:var(--cyan);color:#000;border:0;padding:16px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;margin-top:16px;box-shadow:0 0 24px rgba(0,229,255,0.35);transition:background .15s}
+  .btn:hover:not(:disabled){background:#00B8CC}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-yellow{background:var(--yellow);box-shadow:0 0 24px rgba(255,214,0,0.35)}
+  .btn-yellow:hover:not(:disabled){background:#E5C100}
+
+  .panel{display:none}
+  .panel.active{display:block}
+
+  /* Result */
+  #result{margin-top:24px}
+  .result-card{border:1px solid var(--line);background:#0a0a0a;display:grid;grid-template-columns:280px 1fr;gap:0}
+  @media (max-width:768px){.result-card{grid-template-columns:1fr}}
+  .result-card.safe{border-color:rgba(0,255,102,0.6)}
+  .result-card.suspicious{border-color:rgba(255,214,0,0.6)}
+  .result-card.phishing{border-color:rgba(255,42,42,0.6)}
+  .score-pane{padding:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border-right:1px solid var(--line)}
+  @media (max-width:768px){.score-pane{border-right:0;border-bottom:1px solid var(--line)}}
+  .dial{position:relative;width:170px;height:170px}
+  .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .dial-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .dial-num{font-family:"Chivo",sans-serif;font-weight:900;font-size:48px;line-height:1}
+  .dial-cap{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.3em;color:#666;text-transform:uppercase}
+  .badge{padding:8px 14px;border:1px solid;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px}
+  .badge.safe{color:var(--green);border-color:var(--green);background:rgba(0,255,102,0.08)}
+  .badge.suspicious{color:var(--yellow);border-color:var(--yellow);background:rgba(255,214,0,0.08)}
+  .badge.phishing{color:var(--red);border-color:var(--red);background:rgba(255,42,42,0.1)}
+
+  .info-pane{padding:24px;display:flex;flex-direction:column;gap:18px}
+  .target{font-family:"JetBrains Mono",monospace;font-size:12px;color:#fff;word-break:break-all;background:rgba(0,0,0,0.4);border:1px solid var(--line);padding:10px}
+  .section-title{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .ind{border-left:2px solid #444;padding:8px 10px;background:rgba(0,0,0,0.4);font-family:"JetBrains Mono",monospace;font-size:12px;color:#e4e4e7;margin-bottom:4px;display:flex;align-items:flex-start;gap:8px}
+  .ind.high{border-left-color:var(--red);color:#ffb4b4}
+  .ind.medium{border-left-color:var(--yellow)}
+  .ind.low{border-left-color:#666}
+  .ind .sev{margin-left:auto;font-size:10px;text-transform:uppercase;letter-spacing:0.2em;opacity:.7}
+  .ai-card{border:1px solid rgba(0,229,255,0.3);background:rgba(0,229,255,0.05);padding:14px}
+  .ai-card .section-title{margin-bottom:6px}
+  .ai-card p{font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.55;color:#f4f4f5}
+
+  .error{background:rgba(255,42,42,0.08);border:1px solid rgba(255,42,42,0.4);color:#ffb4b4;padding:14px;font-family:"JetBrains Mono",monospace;font-size:13px}
+  .loader{width:14px;height:14px;border:2px solid #333;border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .api-row{margin-top:32px;padding:16px;border:1px dashed var(--line);background:rgba(255,255,255,0.02);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .api-row label{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:#666;flex:0 0 100%}
+  .api-row input{flex:1;min-width:280px;padding:8px;font-size:12px}
+  .api-row a{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--cyan);text-decoration:none;letter-spacing:0.15em;text-transform:uppercase;border:1px solid var(--cyan);padding:8px 12px}
+  .api-row a:hover{background:rgba(0,229,255,0.1)}
+
+  .footer{margin-top:50px;color:#52525b;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;text-align:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">🛡</div>
+        <div>
+          <div class="brand-name">PHISH<span>GUARD</span></div>
+          <div class="tag">Standalone · v1.0</div>
+        </div>
+      </div>
+      <a href="https://email-safe-check.emergent.host" target="_blank" rel="noreferrer" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan);text-decoration:none;letter-spacing:0.15em;text-transform:uppercase">Open Dashboard ↗</a>
+    </header>
+
+    <h1>DETECT.<br />BLOCK.<br /><span class="accent">PROTECT.</span></h1>
+    <p class="subtitle">A self-contained phishing scanner — paste a URL or email and PhishGuard runs 13+ heuristics plus a Claude-powered AI analyst against it. No install, no signup, just open in your browser.</p>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="url">URL Scan</button>
+      <button class="tab" data-tab="email">Email Scan</button>
+    </div>
+
+    <!-- URL panel -->
+    <div class="panel active" id="panel-url">
+      <form id="form-url" class="card">
+        <div class="row" style="flex-direction:row;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="section-title" style="margin-bottom:0">URL Scanner</span>
+          <label class="ai-toggle"><input type="checkbox" id="url-ai" checked /> AI Analysis</label>
+        </div>
+        <input id="url-input" type="text" placeholder="https://example.com/login" autocomplete="off" />
+        <div class="samples">
+          <button type="button" class="sample" data-url="https://paypa1-verify-account.click/login">Try: paypa1-verify-account.click</button>
+          <button type="button" class="sample" data-url="http://192.168.0.5/secure-bank-update">Try: 192.168.0.5/bank</button>
+          <button type="button" class="sample" data-url="https://github.com/anthropics/claude-cookbooks">Try: github.com (safe)</button>
+        </div>
+        <button class="btn" type="submit" id="url-submit">▶ Initiate Scan</button>
+      </form>
+    </div>
+
+    <!-- Email panel -->
+    <div class="panel" id="panel-email">
+      <form id="form-email" class="card">
+        <div class="row" style="flex-direction:row;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="section-title" style="margin-bottom:0;color:var(--yellow)">Email Scanner</span>
+          <label class="ai-toggle"><input type="checkbox" id="email-ai" checked /> AI Analysis</label>
+        </div>
+        <textarea id="email-input" placeholder="From: ...&#10;Subject: ...&#10;&#10;(body of the email)"></textarea>
+        <div class="samples"><button type="button" class="sample" id="load-sample-email">Load sample phishing email</button></div>
+        <button class="btn btn-yellow" type="submit" id="email-submit">▶ Analyse Email</button>
+      </form>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="api-row">
+      <label>API Endpoint (auto-detected · edit if needed)</label>
+      <input id="api-base" type="url" />
+      <a href="#" id="open-dashboard">Open Dashboard ↗</a>
+    </div>
+
+    <div class="footer">Built for the hackathon · PhishGuard · Claude Sonnet 4.5 + Heuristics</div>
+  </div>
+
+<script>
+(() => {
+  const DEFAULT_API = "https://email-safe-check.emergent.host";
+  const apiInput = document.getElementById("api-base");
+  const stored = localStorage.getItem("phishguard.api");
+  // If the page is served from the dashboard origin, prefer that. Otherwise fall back to stored or default.
+  const guessed = (location.protocol.startsWith("http") && location.origin && !location.origin.startsWith("file://"))
+    ? location.origin
+    : (stored || DEFAULT_API);
+  apiInput.value = guessed;
+  apiInput.addEventListener("change", () => {
+    const v = apiInput.value.trim().replace(/\/$/, "");
+    if (v) localStorage.setItem("phishguard.api", v);
+  });
+
+  document.getElementById("open-dashboard").addEventListener("click", (e) => {
+    e.preventDefault();
+    window.open(apiInput.value.replace(/\/$/, "") + "/dashboard", "_blank");
+  });
+
+  // Tabs
+  document.querySelectorAll(".tab").forEach((t) => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((x) => x.classList.remove("active"));
+      t.classList.add("active");
+      document.getElementById("panel-" + t.dataset.tab).classList.add("active");
+      document.getElementById("result").innerHTML = "";
+    });
+  });
+
+  // Samples for URL
+  document.querySelectorAll(".sample[data-url]").forEach((b) => {
+    b.addEventListener("click", () => { document.getElementById("url-input").value = b.dataset.url; });
+  });
+
+  // Sample email
+  const SAMPLE_EMAIL = `From: PayPal Security <security-alert@paypa1-notify.click>
+Reply-To: support@random-mail.tk
+Subject: URGENT: Your account has been suspended
+
+Dear Customer,
+
+We noticed unusual activity on your PayPal account. To restore access, please verify your identity immediately by clicking the link below:
+
+https://paypa1-verify-account.click/login?session=8392
+
+Failure to confirm within 24 hours will result in permanent account suspension. Please also reply with your password and credit card details to expedite verification.
+
+Sincerely,
+PayPal Security Team`;
+  document.getElementById("load-sample-email").addEventListener("click", () => {
+    document.getElementById("email-input").value = SAMPLE_EMAIL;
+  });
+
+  function apiBase() { return apiInput.value.trim().replace(/\/$/, "") || DEFAULT_API; }
+  function setBusy(form, busy) {
+    form.classList.toggle("scanning", busy);
+    form.querySelectorAll("button,input,textarea").forEach((el) => el.disabled = busy);
+    const btn = form.querySelector("button[type=submit]");
+    if (busy) {
+      btn.dataset.label = btn.textContent;
+      btn.innerHTML = '<span class="loader"></span> Scanning…';
+    } else if (btn.dataset.label) {
+      btn.textContent = btn.dataset.label;
+    }
+  }
+
+  function renderResult(data) {
+    const verdict = data.verdict || "suspicious";
+    const colorMap = { safe: "#00FF66", suspicious: "#FFD600", phishing: "#FF2A2A" };
+    const c = colorMap[verdict];
+    const dash = (data.score / 100) * 282.74;
+    const indicatorsHtml = (data.indicators || []).map((i) =>
+      `<div class="ind ${i.severity || 'low'}"><span>⚠</span><span>${escapeHtml(i.label)}</span><span class="sev">${i.severity || ''}</span></div>`
+    ).join("");
+
+    const aiHtml = (data.ai_available && data.ai_reasoning)
+      ? `<div class="ai-card"><div class="section-title">✦ Claude AI Analysis</div><p>${escapeHtml(data.ai_reasoning)}</p></div>`
+      : "";
+
+    document.getElementById("result").innerHTML = `
+      <div class="result-card ${verdict}">
+        <div class="score-pane">
+          <div class="dial">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" stroke="#1a1a1a" stroke-width="6" fill="none" />
+              <circle cx="50" cy="50" r="45" stroke="${c}" stroke-width="6" fill="none" stroke-dasharray="${dash} 282.74" stroke-linecap="butt" />
+            </svg>
+            <div class="dial-text">
+              <div class="dial-cap">RISK</div>
+              <div class="dial-num" style="color:${c}">${data.score}</div>
+              <div class="dial-cap">/ 100</div>
+            </div>
+          </div>
+          <span class="badge ${verdict}">▣ ${verdict.toUpperCase()}</span>
+          <div class="dial-cap">${data.kind === "email" ? "Email Analysis" : "URL Analysis"}</div>
+        </div>
+        <div class="info-pane">
+          <div>
+            <div class="dial-cap" style="margin-bottom:4px">Target</div>
+            <div class="target">${escapeHtml(data.target || "")}</div>
+          </div>
+          <div>
+            <div class="section-title">⊕ Heuristic Signals · ${(data.indicators||[]).length} found</div>
+            ${indicatorsHtml || '<div class="ind low">No suspicious signals detected.</div>'}
+          </div>
+          ${aiHtml}
+        </div>
+      </div>`;
+    document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderError(msg) {
+    document.getElementById("result").innerHTML = `<div class="error">⚠ ${escapeHtml(msg)}</div>`;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  async function callApi(path, body) {
+    const res = await fetch(apiBase() + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try { const j = await res.json(); detail = j.detail || detail; } catch {}
+      throw new Error(`API ${res.status}: ${detail}`);
+    }
+    return res.json();
+  }
+
+  document.getElementById("form-url").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = document.getElementById("url-input").value.trim();
+    if (!url) return renderError("Enter a URL to scan.");
+    const ai = document.getElementById("url-ai").checked;
+    setBusy(e.target, true);
+    document.getElementById("result").innerHTML = "";
+    try {
+      const data = await callApi("/api/scan/url", { url, use_ai: ai });
+      renderResult(data);
+    } catch (err) {
+      renderError("Scan failed: " + err.message);
+    } finally { setBusy(e.target, false); }
+  });
+
+  document.getElementById("form-email").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const content = document.getElementById("email-input").value.trim();
+    if (!content) return renderError("Paste email content first.");
+    const ai = document.getElementById("email-ai").checked;
+    setBusy(e.target, true);
+    document.getElementById("result").innerHTML = "";
+    try {
+      const data = await callApi("/api/scan/email", { content, use_ai: ai });
+      renderResult(data);
+    } catch (err) {
+      renderError("Scan failed: " + err.message);
+    } finally { setBusy(e.target, false); }
+  });
+})();
+</script>
+</body>
+</html>

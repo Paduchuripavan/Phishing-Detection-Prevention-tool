@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhishGuard — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="nav-slot"></div>
+
+  <main class="wrap">
+    <section class="flex between center section" style="flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div class="eyebrow cyan" style="margin-bottom: 8px"><span>▤</span> Control Room</div>
+        <h1 class="display" style="font-size: 48px; font-weight: 900;">DASHBOARD</h1>
+      </div>
+      <div class="flex gap-8">
+        <button id="refresh-btn" class="btn btn-ghost" style="width: auto; padding: 10px 16px;">↻ Refresh</button>
+        <button id="clear-btn" class="btn btn-danger" style="width: auto; padding: 10px 16px;">🗑 Clear</button>
+      </div>
+    </section>
+
+    <section class="grid grid-4 section">
+      <div class="kpi"><div class="kpi-label">Total Scans</div><div class="kpi-value" id="kpi-total" style="color: var(--cyan)">0</div><div class="kpi-glow" style="background: var(--cyan)"></div></div>
+      <div class="kpi"><div class="kpi-label">Phishing Blocked</div><div class="kpi-value" id="kpi-phishing" style="color: var(--red)">0</div><div class="kpi-glow" style="background: var(--red)"></div></div>
+      <div class="kpi"><div class="kpi-label">Suspicious</div><div class="kpi-value" id="kpi-suspicious" style="color: var(--yellow)">0</div><div class="kpi-glow" style="background: var(--yellow)"></div></div>
+      <div class="kpi"><div class="kpi-label">Safe</div><div class="kpi-value" id="kpi-safe" style="color: var(--green)">0</div><div class="kpi-glow" style="background: var(--green)"></div></div>
+    </section>
+
+    <section class="section" style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+      <div class="card" style="min-height: 320px;">
+        <div class="card-title">◯ Verdict Distribution</div>
+        <div style="height: 240px; position: relative;"><canvas id="chart-verdicts"></canvas></div>
+      </div>
+      <div class="card" style="min-height: 320px;">
+        <div class="card-title">📈 Activity · 7 Days</div>
+        <div style="height: 240px; position: relative;"><canvas id="chart-activity"></canvas></div>
+      </div>
+    </section>
+
+    <section class="section" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+      <div class="card" style="min-height: 320px;">
+        <div class="card-title">⊕ Top Threat Indicators</div>
+        <div style="height: 240px; position: relative;"><canvas id="chart-indicators"></canvas></div>
+      </div>
+      <div class="card" style="min-height: 320px;">
+        <div class="card-title">⚖ Average Risk</div>
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 240px; gap: 12px;">
+          <div class="display" id="avg-score" style="font-weight: 900; font-size: 84px; color: var(--green); line-height: 1;">0</div>
+          <div class="mono" style="font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim);">across <span id="avg-total">0</span> scans</div>
+          <div style="width: 100%; max-width: 240px; height: 4px; background: rgba(255,255,255,0.1);">
+            <div id="avg-bar" style="height: 100%; width: 0%; background: var(--green); transition: width .5s;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="card-title">📜 Recent Scans</div>
+      <div class="table-wrap">
+        <table id="recent-table">
+          <thead>
+            <tr><th>When</th><th>Type</th><th>Target</th><th>Score</th><th>Verdict</th></tr>
+          </thead>
+          <tbody id="recent-tbody"><tr><td colspan="5" style="text-align: center; padding: 30px; color: var(--dim);">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">PhishGuard · Dashboard · Pure HTML + Chart.js</footer>
+
+  <script src="phishguard.js"></script>
+  <script>
+    PhishGuard.mountNav("dashboard");
+
+    var charts = { verdicts: null, activity: null, indicators: null };
+    var COLORS = { safe: "#00FF66", suspicious: "#FFD600", phishing: "#FF2A2A" };
+
+    async function refresh() {
+      var refreshBtn = document.getElementById("refresh-btn");
+      refreshBtn.disabled = true;
+      try {
+        var stats = await PhishGuard.call("/api/stats");
+        var scans = await PhishGuard.call("/api/scans?limit=20");
+        renderKpis(stats);
+        renderVerdicts(stats);
+        renderActivity(stats);
+        renderIndicators(stats);
+        renderAvg(stats);
+        renderRecent(scans);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    function renderKpis(s) {
+      document.getElementById("kpi-total").textContent = s.total;
+      document.getElementById("kpi-phishing").textContent = s.phishing;
+      document.getElementById("kpi-suspicious").textContent = s.suspicious;
+      document.getElementById("kpi-safe").textContent = s.safe;
+    }
+
+    function renderVerdicts(s) {
+      var data = [
+        { label: "Safe", value: s.safe, color: COLORS.safe },
+        { label: "Suspicious", value: s.suspicious, color: COLORS.suspicious },
+        { label: "Phishing", value: s.phishing, color: COLORS.phishing },
+      ].filter(function (d) { return d.value > 0; });
+      if (charts.verdicts) charts.verdicts.destroy();
+      charts.verdicts = new Chart(document.getElementById("chart-verdicts"), {
+        type: "doughnut",
+        data: {
+          labels: data.map(function (d) { return d.label; }),
+          datasets: [{ data: data.map(function (d) { return d.value; }), backgroundColor: data.map(function (d) { return d.color; }), borderColor: "#050505", borderWidth: 2 }],
+        },
+        options: {
+          maintainAspectRatio: false, responsive: true, cutout: "55%",
+          plugins: { legend: { position: "bottom", labels: { color: "#a1a1aa", font: { family: "JetBrains Mono", size: 10 } } } },
+        },
+      });
+    }
+
+    function renderActivity(s) {
+      var days = s.last_7_days || [];
+      if (charts.activity) charts.activity.destroy();
+      charts.activity = new Chart(document.getElementById("chart-activity"), {
+        type: "line",
+        data: {
+          labels: days.map(function (d) { return d.date.slice(5); }),
+          datasets: [{
+            label: "Scans",
+            data: days.map(function (d) { return d.count; }),
+            borderColor: COLORS.safe.replace("#00FF66", "#00E5FF"),
+            backgroundColor: "rgba(0,229,255,0.12)",
+            fill: true, tension: 0.3, pointRadius: 4, pointBackgroundColor: "#00E5FF", borderWidth: 2,
+          }],
+        },
+        options: chartOpts(),
+      });
+    }
+
+    function renderIndicators(s) {
+      var data = s.top_indicators || [];
+      if (charts.indicators) charts.indicators.destroy();
+      charts.indicators = new Chart(document.getElementById("chart-indicators"), {
+        type: "bar",
+        data: {
+          labels: data.map(function (d) { return d.label.length > 40 ? d.label.slice(0, 37) + "…" : d.label; }),
+          datasets: [{ data: data.map(function (d) { return d.count; }), backgroundColor: "#00E5FF", borderRadius: 0 }],
+        },
+        options: Object.assign({ indexAxis: "y" }, chartOpts(true)),
+      });
+    }
+
+    function chartOpts(noLegend) {
+      return {
+        maintainAspectRatio: false, responsive: true,
+        plugins: { legend: { display: !noLegend, labels: { color: "#a1a1aa", font: { family: "JetBrains Mono", size: 10 } } } },
+        scales: {
+          x: { ticks: { color: "#666", font: { family: "JetBrains Mono", size: 10 } }, grid: { color: "#222", borderColor: "#222" } },
+          y: { beginAtZero: true, ticks: { color: "#666", font: { family: "JetBrains Mono", size: 10 } }, grid: { color: "#222", borderColor: "#222" } },
+        },
+      };
+    }
+
+    function renderAvg(s) {
+      var v = Math.round(s.avg_score || 0);
+      var color = v > 65 ? COLORS.phishing : v > 35 ? COLORS.suspicious : COLORS.safe;
+      var elScore = document.getElementById("avg-score");
+      var elBar = document.getElementById("avg-bar");
+      elScore.textContent = v;
+      elScore.style.color = color;
+      elBar.style.width = v + "%";
+      elBar.style.background = color;
+      document.getElementById("avg-total").textContent = s.total;
+    }
+
+    function renderRecent(scans) {
+      var tbody = document.getElementById("recent-tbody");
+      if (!scans.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: var(--dim);">No scans yet — run one from the URL or Email scanner.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = scans.map(function (s) {
+        var color = COLORS[s.verdict] || "#aaa";
+        return '<tr>' +
+          '<td style="color: var(--dim)">' + PhishGuard.escapeHtml(new Date(s.created_at).toLocaleString()) + '</td>' +
+          '<td>' + PhishGuard.escapeHtml(s.kind.toUpperCase()) + '</td>' +
+          '<td style="max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + PhishGuard.escapeHtml(s.target) + '</td>' +
+          '<td style="font-weight: 700; color: ' + color + ';">' + s.score + '</td>' +
+          '<td><span class="badge ' + s.verdict + '" style="font-size: 10px; padding: 4px 8px;">' + s.verdict.toUpperCase() + '</span></td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", refresh);
+    document.getElementById("clear-btn").addEventListener("click", async function () {
+      if (!confirm("Clear all scan history? This cannot be undone.")) return;
+      try { await PhishGuard.call("/api/scans", null, "DELETE"); refresh(); }
+      catch (e) { alert("Failed to clear: " + e.message); }
+    });
+
+    refresh();
+  </script>
+</body>
+</html>

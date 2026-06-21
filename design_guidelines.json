@@ -1,0 +1,136 @@
+{
+  "project_name": "Phishing Detection and Prevention Tool",
+  "theme": "dark",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) tailored for Cyber Security",
+  "colors": {
+    "background": {
+      "base": "#050505",
+      "surface": "#121212",
+      "surface_elevated": "#1A1A1A"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#A1A1AA",
+      "muted": "#71717A"
+    },
+    "brand": {
+      "primary": "#00E5FF",
+      "primary_hover": "#00B8CC",
+      "primary_glow": "rgba(0, 229, 255, 0.5)"
+    },
+    "risk_levels": {
+      "safe": {
+        "color": "#00FF66",
+        "bg": "rgba(0, 255, 102, 0.1)"
+      },
+      "suspicious": {
+        "color": "#FFD600",
+        "bg": "rgba(255, 214, 0, 0.1)"
+      },
+      "phishing": {
+        "color": "#FF2A2A",
+        "bg": "rgba(255, 42, 42, 0.1)"
+      }
+    },
+    "borders": {
+      "default": "rgba(255, 255, 255, 0.1)",
+      "focus": "#00E5FF"
+    }
+  },
+  "typography": {
+    "heading_font": "Chivo",
+    "body_font": "DM Sans",
+    "mono_font": "JetBrains Mono",
+    "rules": {
+      "h1": "text-5xl sm:text-6xl font-black tracking-tighter leading-none",
+      "h2": "text-3xl sm:text-4xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-bold tracking-tight",
+      "body": "text-base leading-relaxed text-secondary",
+      "mono_data": "font-mono text-sm tracking-widest uppercase text-primary",
+      "buttons": "font-bold tracking-wide uppercase text-sm"
+    }
+  },
+  "spacing_and_layout": {
+    "container_padding": "p-6 md:p-12",
+    "card_padding": "p-6 md:p-8",
+    "gap_large": "gap-12",
+    "gap_medium": "gap-6",
+    "border_radius": {
+      "cards": "rounded-none md:rounded-sm",
+      "buttons": "rounded-none"
+    },
+    "grid_strategies": {
+      "hero": "grid-cols-1 lg:grid-cols-12 gap-8 - use 'Tetris' asymmetry. Let the scanning interface span 8 cols and intro text span 4.",
+      "dashboard": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 'Control Room' grid. Dense, highly utilized space.",
+      "ai_panel": "col-span-full lg:col-span-2 row-span-2"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-brand-primary text-black hover:bg-brand-primary_hover transition-colors shadow-[0_0_15px_rgba(0,229,255,0.4)]",
+      "secondary": "bg-transparent border border-borders-default text-text-primary hover:border-brand-primary hover:text-brand-primary transition-colors"
+    },
+    "cards": {
+      "base": "bg-background-surface border border-borders-default relative overflow-hidden",
+      "glass": "bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
+    },
+    "badges": {
+      "safe": "border border-safe-color text-safe-color bg-safe-bg px-3 py-1 font-mono text-xs uppercase",
+      "suspicious": "border border-suspicious-color text-suspicious-color bg-suspicious-bg px-3 py-1 font-mono text-xs uppercase",
+      "phishing": "border border-phishing-color text-phishing-color bg-phishing-bg px-3 py-1 font-mono text-xs uppercase animate-pulse"
+    },
+    "inputs": {
+      "default": "bg-background-surface_elevated border-borders-default text-text-primary focus:border-brand-primary focus:ring-1 focus:ring-brand-primary font-mono placeholder:text-text-muted rounded-none"
+    },
+    "ai_chat_panel": {
+      "wrapper": "bg-black/40 border border-brand-primary/30 relative",
+      "message_bubble": "bg-background-surface_elevated border border-white/5 p-4 font-mono text-sm",
+      "claude_indicator": "text-brand-primary font-bold text-xs tracking-widest mb-2 flex items-center gap-2"
+    },
+    "charts": {
+      "recharts_theme": "Dark grid lines (stroke='#333'), custom Tooltip with dark background (#121212) and mono font. Use Safe, Suspicious, Phishing colors for data series."
+    }
+  },
+  "motion_and_interactions": {
+    "scanning_beam": "Create a div with a linear-gradient that animates top-to-bottom using framer-motion inside the URL/Email scanner cards to simulate 'active scanning'.",
+    "glitch_effect": "Add a subtle CSS glitch animation on the 'Phishing' text when hovered.",
+    "hover_states": "All interactive elements must change border color to primary brand color and increase text luminosity.",
+    "page_transitions": "Fade in with a slight upward translation (y: 10 to 0) using framer-motion."
+  },
+  "icons": {
+    "library": "lucide-react",
+    "usage": "Use sharp, unrounded icons where possible. Use ShieldAlert, ShieldCheck, Radar, Fingerprint, Activity, Terminal."
+  },
+  "image_urls": {
+    "hero_background": {
+      "url": "https://images.unsplash.com/photo-1644088379091-d574269d422f?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "description": "Abstract cyber blue data nodes and lines. Use as a low-opacity background for the Hero section."
+    },
+    "abstract_network": {
+      "url": "https://images.pexels.com/photos/10325707/pexels-photo-10325707.png?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Vibrant orange lines and dots forming an abstract network. Use for the Email Scan section background."
+    },
+    "hacker_accent": {
+      "url": "https://images.pexels.com/photos/5380633/pexels-photo-5380633.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Anonymous hacker typing on a colorful RGB keyboard. Use in the About or Dashboard empty state to add a strong cyber vibe."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Follow 'Archetype 4: Swiss & High-Contrast'. Do not use soft shadows; rely on 1px solid borders and high-contrast color highlights.",
+    "Ensure the theme is forced to Dark Mode. Do not implement a light mode.",
+    "Use 'Chivo' for all headings, 'JetBrains Mono' for numbers, scores, badges, and code snippets, and 'DM Sans' for body text. Link these via Google Fonts.",
+    "Implement the UI with pure HTML/Tailwind for the layout structure, using raw divs to achieve the bento grid overlapping, and Shadcn for interactive components (Cards, Inputs, Buttons, Progress).",
+    "For the Scanner Input, design a massive, terminal-like input field rather than a standard web form. Surround it with a 'scanning beam' or active glowing border.",
+    "CRITICAL: All interactive and key informational elements MUST include a 'data-testid' attribute (e.g., data-testid='url-scan-input', data-testid='scan-submit-button', data-testid='risk-score').",
+    "The Risk Score must prominently feature the designated colors (Safe: Green, Suspicious: Yellow, Phishing: Red).",
+    "For Recharts, explicitly pass the hex colors defined in this JSON to the chart components to match the dark theme.",
+    "CRITICAL: The workspace uses .js and .jsx files, not .tsx. Implement all React components and Shadcn UI as JavaScript (.js/.jsx)."
+  ],
+  "pages_structure": {
+    "scanner_home": "Hero section with a massive URL input, animated scanning beam, and results panel showing risk score and AI reasoning.",
+    "email_scan": "Large textarea for raw email headers/body, results showing spoofing indicators and link analysis.",
+    "dashboard": "Bento grid 'Control Room' displaying recent scans, Recharts (Pie for verdicts, Line for activity), and top threat indicators.",
+    "extension_info": "Showcase of the companion browser popup UI, install instructions, and a download CTA.",
+    "about": "Hackathon context, stats counters, and team info."
+  }
+}

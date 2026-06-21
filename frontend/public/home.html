@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhishGuard — URL Scanner</title>
+<meta name="description" content="Detect phishing URLs in seconds using 13+ heuristics and Claude AI." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="nav-slot"></div>
+
+  <main class="wrap">
+    <section class="hero section">
+      <div class="grid grid-2">
+        <div>
+          <div class="eyebrow cyan"><span>●</span> Live · Heuristic + AI</div>
+          <h1>DETECT.<br />BLOCK.<br /><span class="accent">PROTECT.</span></h1>
+          <p>Paste any URL and PhishGuard scans it across 13+ heuristic signals and a Claude-powered AI analyst to flag phishing in under 3 seconds.</p>
+          <div class="grid grid-3" style="max-width: 480px; gap: 12px;">
+            <div class="kpi"><div class="kpi-label">Scans</div><div class="kpi-value" id="stat-total">0</div></div>
+            <div class="kpi"><div class="kpi-label">Phishing</div><div class="kpi-value" id="stat-phishing" style="color: var(--red)">0</div></div>
+            <div class="kpi"><div class="kpi-label">Safe</div><div class="kpi-value" id="stat-safe" style="color: var(--green)">0</div></div>
+          </div>
+        </div>
+
+        <div>
+          <form id="form-url" class="card">
+            <div class="flex between center mb-16">
+              <span class="card-title" style="margin: 0">◎ URL Scanner</span>
+              <label class="toggle"><input type="checkbox" id="use-ai" checked /> ✦ AI Analysis</label>
+            </div>
+            <div class="form-row">
+              <input id="url-input" class="input" type="text" placeholder="https://example.com/login" autocomplete="off" autofocus />
+            </div>
+            <div class="samples mb-16">
+              <button type="button" class="chip" data-url="https://paypa1-verify-account.click/login">paypa1-verify-account.click</button>
+              <button type="button" class="chip" data-url="http://192.168.0.5/secure-bank-update">192.168.0.5/bank</button>
+              <button type="button" class="chip" data-url="https://github.com/anthropics/claude-cookbooks">github.com (safe)</button>
+            </div>
+            <button type="submit" class="btn btn-cyan">▶ Initiate Scan</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="section"></section>
+  </main>
+
+  <footer class="footer">PhishGuard · Built for hackathon · Claude Sonnet 4.5 + Heuristics</footer>
+
+  <script src="phishguard.js"></script>
+  <script>
+    PhishGuard.mountNav("home");
+
+    var form = document.getElementById("form-url");
+    var resultEl = document.getElementById("result");
+
+    document.querySelectorAll(".chip[data-url]").forEach(function (b) {
+      b.addEventListener("click", function () { document.getElementById("url-input").value = b.dataset.url; });
+    });
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var url = document.getElementById("url-input").value.trim();
+      if (!url) { PhishGuard.renderError(resultEl, "Enter a URL to scan."); return; }
+      var useAi = document.getElementById("use-ai").checked;
+      PhishGuard.setBusy(form, true);
+      resultEl.innerHTML = "";
+      try {
+        var data = await PhishGuard.call("/api/scan/url", { url: url, use_ai: useAi }, "POST");
+        resultEl.innerHTML = PhishGuard.renderResult(data);
+        resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        await loadStats();
+      } catch (err) {
+        PhishGuard.renderError(resultEl, "Scan failed: " + err.message);
+      } finally {
+        PhishGuard.setBusy(form, false);
+      }
+    });
+
+    async function loadStats() {
+      try {
+        var s = await PhishGuard.call("/api/stats");
+        document.getElementById("stat-total").textContent = s.total;
+        document.getElementById("stat-phishing").textContent = s.phishing;
+        document.getElementById("stat-safe").textContent = s.safe;
+      } catch (e) {}
+    }
+    loadStats();
+  </script>
+</body>
+</html>

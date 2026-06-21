@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhishGuard — Browser Extension</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .popup-mock { max-width: 340px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  .popup-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #000; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #FF5F56; } .dot.y { background: #FFBD2E; } .dot.g { background: #27C93F; }
+  .step { background: var(--card); border: 1px solid var(--line); padding: 20px; position: relative; }
+  .step .n { font-family: "Chivo", sans-serif; font-weight: 900; font-size: 48px; position: absolute; right: 12px; bottom: 8px; color: rgba(255,255,255,0.05); }
+  pre { background: rgba(0,0,0,0.4); border: 1px solid var(--line); padding: 16px; overflow-x: auto; font-family: "JetBrains Mono", monospace; font-size: 12px; color: #e4e4e7; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div id="nav-slot"></div>
+
+  <main class="wrap">
+    <section class="hero section">
+      <div class="grid grid-2">
+        <div>
+          <div class="eyebrow green"><span>▣</span> Browser Extension</div>
+          <h1>SCAN ANY PAGE.<br /><span class="accent" style="color: var(--green)">ONE CLICK.</span></h1>
+          <p>The PhishGuard Chrome / Edge extension scans the current tab's URL against our heuristic engine and Claude AI — right from your toolbar. Get an instant verdict before you click that link.</p>
+          <div class="flex gap-12" style="flex-wrap: wrap">
+            <a href="extension.zip" download class="btn btn-green" style="width: auto; padding: 14px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">⬇ Download .zip</a>
+            <a href="https://www.google.com/chrome/" target="_blank" rel="noreferrer" class="btn btn-ghost" style="width: auto; padding: 14px 22px; display: inline-flex; align-items: center; gap: 8px;">🌐 Get Chrome</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="popup-mock">
+            <div class="popup-bar">
+              <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+              <span class="mono" style="margin-left: auto; font-size: 10px; color: var(--dim)">PhishGuard</span>
+            </div>
+            <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+              <div class="flex center gap-8">
+                <div style="width: 24px; height: 24px; background: var(--green); display: grid; place-items: center; color: #000;">🛡</div>
+                <span class="display" style="font-weight: 900; font-size: 18px;">PHISHGUARD</span>
+              </div>
+              <div class="mono" style="font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--dim);">Current tab</div>
+              <div class="target" style="font-size: 11px;">https://github.com/paduchuripavan</div>
+              <div class="flex between center" style="padding: 12px; border: 1px solid rgba(0,255,102,0.4); background: rgba(0,255,102,0.05);">
+                <div>
+                  <div class="mono" style="font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted);">Risk Score</div>
+                  <div class="display" style="font-weight: 900; font-size: 28px; color: var(--green);">12</div>
+                </div>
+                <span class="badge safe" style="font-size: 10px;">SAFE</span>
+              </div>
+              <button class="btn btn-cyan" style="padding: 10px; font-size: 11px;">↻ Re-scan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow cyan">⚙ Installation</div>
+      <h2 class="display" style="font-size: 36px; font-weight: 900; margin: 16px 0 24px;">FOUR STEPS. TWO MINUTES.</h2>
+      <div class="grid grid-4">
+        <div class="step"><div class="mono" style="color: var(--cyan); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;">Step 01</div><div class="display" style="font-weight: 700; font-size: 18px; margin-top: 6px;">Download the extension folder</div><div class="mono" style="font-size: 12px; color: var(--muted); margin-top: 8px;">Get the source from /app/extension or click the .zip button above.</div><div class="n">01</div></div>
+        <div class="step"><div class="mono" style="color: var(--cyan); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;">Step 02</div><div class="display" style="font-weight: 700; font-size: 18px; margin-top: 6px;">Open chrome://extensions</div><div class="mono" style="font-size: 12px; color: var(--muted); margin-top: 8px;">Enable Developer Mode in the top-right.</div><div class="n">02</div></div>
+        <div class="step"><div class="mono" style="color: var(--cyan); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;">Step 03</div><div class="display" style="font-weight: 700; font-size: 18px; margin-top: 6px;">Load unpacked</div><div class="mono" style="font-size: 12px; color: var(--muted); margin-top: 8px;">Select the unzipped folder. PhishGuard appears in the toolbar.</div><div class="n">03</div></div>
+        <div class="step"><div class="mono" style="color: var(--cyan); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;">Step 04</div><div class="display" style="font-weight: 700; font-size: 18px; margin-top: 6px;">Browse safely</div><div class="mono" style="font-size: 12px; color: var(--muted); margin-top: 8px;">Click the icon on any page → instant URL safety scan.</div><div class="n">04</div></div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="card-title">⌘ manifest.json (preview)</div>
+<pre>{
+  "manifest_version": 3,
+  "name": "PhishGuard",
+  "version": "1.0.0",
+  "description": "Detect phishing URLs and emails in one click.",
+  "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["&lt;all_urls&gt;"],
+  "background": { "service_worker": "background.js" }
+}</pre>
+    </section>
+  </main>
+
+  <footer class="footer">PhishGuard · Chrome MV3 Extension</footer>
+
+  <script src="phishguard.js"></script>
+  <script>PhishGuard.mountNav("extension");</script>
+</body>
+</html>

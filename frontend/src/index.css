@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    color-scheme: dark;
+}
+
+html, body, #root {
+    background: #050505;
+}
+
+body {
+    margin: 0;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+code, .font-mono {
+    font-family: "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+.font-display {
+    font-family: "Chivo", "DM Sans", sans-serif;
+    letter-spacing: -0.02em;
+}
+
+@layer base {
+    :root {
+        --background: 0 0% 2%;
+        --foreground: 0 0% 100%;
+        --card: 0 0% 7%;
+        --card-foreground: 0 0% 100%;
+        --popover: 0 0% 4%;
+        --popover-foreground: 0 0% 100%;
+        --primary: 187 100% 50%;
+        --primary-foreground: 0 0% 0%;
+        --secondary: 0 0% 12%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 0 0% 12%;
+        --muted-foreground: 0 0% 65%;
+        --accent: 187 100% 50%;
+        --accent-foreground: 0 0% 0%;
+        --destructive: 0 100% 58%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 0 0% 16%;
+        --input: 0 0% 12%;
+        --ring: 187 100% 50%;
+        --radius: 0.125rem;
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+}
+
+/* Grid background pattern */
+.bg-grid {
+    background-image:
+        linear-gradient(rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+}
+
+.bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Scanning beam animation */
+@keyframes beam {
+    0% { transform: translateY(-100%); opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { transform: translateY(110%); opacity: 0.7; }
+}
+.scan-beam::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.6) 50%, transparent 100%);
+    height: 60px;
+    animation: beam 2.4s ease-in-out infinite;
+    pointer-events: none;
+    filter: blur(8px);
+}
+
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(0, 229, 255, 0); }
+}
+.pulse-cyan { animation: pulse-glow 2s ease-out infinite; }
+
+@keyframes glitch {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
+}
+.glitch:hover { animation: glitch 0.4s linear infinite; }
+
+@keyframes radar-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.radar-spin { animation: radar-spin 4s linear infinite; }
+
+/* Risk color utilities */
+.risk-safe { color: #00FF66; }
+.risk-suspicious { color: #FFD600; }
+.risk-phishing { color: #FF2A2A; }
+
+.bg-risk-safe { background: rgba(0,255,102,0.1); border-color: #00FF66; }
+.bg-risk-suspicious { background: rgba(255,214,0,0.1); border-color: #FFD600; }
+.bg-risk-phishing { background: rgba(255,42,42,0.1); border-color: #FF2A2A; }
+
+.ring-risk-safe { box-shadow: 0 0 24px rgba(0,255,102,0.35); }
+.ring-risk-suspicious { box-shadow: 0 0 24px rgba(255,214,0,0.35); }
+.ring-risk-phishing { box-shadow: 0 0 24px rgba(255,42,42,0.45); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: #222; border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: #00E5FF; }
+
+::selection { background: #00E5FF; color: #000; }
+
+@layer base {
+    [data-debug-wrapper="true"] { display: contents !important; }
+    [data-debug-wrapper="true"] > * {
+        margin-left: inherit; margin-right: inherit; margin-top: inherit; margin-bottom: inherit;
+        padding-left: inherit; padding-right: inherit; padding-top: inherit; padding-bottom: inherit;
+        column-gap: inherit; row-gap: inherit; gap: inherit;
+        border-left-width: inherit; border-right-width: inherit;
+        border-top-width: inherit; border-bottom-width: inherit;
+    }
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhishGuard — About</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .feature { background: var(--card); border: 1px solid var(--line); padding: 24px; }
+  .feature .icon { font-size: 24px; color: var(--cyan); }
+  .feature h3 { font-family: "Chivo", sans-serif; font-weight: 700; font-size: 18px; margin: 12px 0 6px; }
+  .feature p { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .stack-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .stack-row .k { color: var(--dim); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+  .stack-row .v { color: #e4e4e7; text-align: right; }
+  .step-list { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .step-list strong { color: var(--cyan); }
+</style>
+</head>
+<body>
+  <div id="nav-slot"></div>
+
+  <main class="wrap">
+    <section class="hero section">
+      <div class="eyebrow cyan"><span>ⓘ</span> About · Hackathon Submission</div>
+      <h1>BUILT TO STOP<br /><span class="accent">CLICKS THAT KILL.</span></h1>
+      <p>PhishGuard is a hackathon project demonstrating an end-to-end phishing defence stack — a browser extension, a web dashboard, a heuristic engine, and an AI analyst — all glued together with HTML, FastAPI, MongoDB, and  Claude.</p>
+    </section>
+
+    <section class="grid grid-4 section">
+      <div class="feature"><div class="icon">⚡</div><h3>Sub-3-second scans</h3><p>Heuristic engine returns verdict instantly; AI augments borderline cases.</p></div>
+      <div class="feature"><div class="icon">🧠</div><h3>AI reasoning</h3><p>Claude Sonnet 4.5 explains every verdict in plain English.</p></div>
+      <div class="feature"><div class="icon">🔒</div><h3>Privacy-first</h3><p>URLs are scanned, never browsing history. No tracking.</p></div>
+      <div class="feature"><div class="icon">🛡</div><h3>13+ signals</h3><p>Punycode, typosquatting, brand impersonation, IP-host, shorteners & more.</p></div>
+    </section>
+
+    <section class="grid grid-2 section">
+      <div class="card">
+        <div class="card-title">⚙ Tech Stack</div>
+        <div class="stack-row"><span class="k">Frontend</span><span class="v">Pure HTML + CSS + JS · Chart.js</span></div>
+        <div class="stack-row"><span class="k">Backend</span><span class="v">FastAPI · Motor (async MongoDB)</span></div>
+        <div class="stack-row"><span class="k">AI</span><span class="v">Claude Sonnet 4.5 (Emergent key)</span></div>
+        <div class="stack-row"><span class="k">Extension</span><span class="v">Chrome Manifest V3 · vanilla JS</span></div>
+        <div class="stack-row"><span class="k">Heuristics</span><span class="v">13+ signals: punycode, typosquatting, brand impersonation, IP-in-host…</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="color: var(--yellow)">🛰 How a scan works</div>
+        <div class="step-list">
+          <p><strong>1.</strong> Input (URL or email) is parsed and 13+ heuristics compute a score.</p>
+          <p><strong>2.</strong> If AI is enabled, Claude reviews the content + heuristics for nuanced verdict.</p>
+          <p><strong>3.</strong> Heuristic + AI scores are weight-blended → final verdict.</p>
+          <p><strong>4.</strong> Scan persisted to MongoDB and surfaced on the dashboard.</p>
+        </div>
+        <div class="flex gap-8 mt-16" style="flex-wrap: wrap">
+          <a href="https://www.ortinsolutions.in" target="_blank" rel="noreferrer" class="btn btn-ghost" style="width: auto; padding: 10px 14px;">↗ Powered by ortin</a>
+          <a href="home.html" class="btn btn-cyan" style="width: auto; padding: 10px 14px;">▶ Try the scanner</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">PhishGuard · Hackathon Submission · Pure HTML build</footer>
+
+  <script src="phishguard.js"></script>
+  <script>PhishGuard.mountNav("about");</script>
+</body>
+</html>
